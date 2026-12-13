@@ -1,0 +1,28 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter & Anaconda internal files
+.ipynb_checkpoints/
+.virtual_documents/
+anaconda_projects/
+
+# Environment & secrets
+.env
+.env.*
+
+# Backups & OS/temporary files
+*.bak
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Original raw archive folder (datasets are in data/)
+student+performance/
