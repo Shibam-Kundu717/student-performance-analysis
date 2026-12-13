@@ -23,6 +23,7 @@ anaconda_projects/
 *.log
 .DS_Store
 Thumbs.db
+.playwright-mcp/
 
 # Original raw archive folder (datasets are in data/)
 student+performance/

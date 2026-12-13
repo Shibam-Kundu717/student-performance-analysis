@@ -4,7 +4,7 @@ Student Performance Analysis Dashboard
 Interactive Streamlit application for exploring the UCI Student Performance
 dataset (Mathematics and Portuguese secondary school records).
 
-Author: Student Performance Analysis Project
+Author: Shibam Kundu
 """
 
 from pathlib import Path
@@ -193,6 +193,7 @@ def plot_pass_fail(df: pd.DataFrame, pass_threshold: int) -> plt.Figure:
     ax.set_ylabel("Number of Students")
     for idx, val in enumerate(counts.values):
         ax.text(idx, val + max(counts.values) * 0.02, str(val), ha="center", fontweight="bold")
+    ax.set_ylim(0, max(counts.values) * 1.12)
     fig.tight_layout()
     return fig
 
@@ -637,6 +638,10 @@ def render_correlation_analysis(df: pd.DataFrame) -> None:
     num_df = df.select_dtypes(include=[np.number])
     g3_corr = num_df.corr()["G3"].drop("G3").dropna().sort_values(ascending=False)
 
+    if g3_corr.empty:
+        st.caption("Correlations with G3 are undefined because G3 has zero variance in the current selection.")
+        return
+
     col_pos, col_neg = st.columns(2)
     with col_pos:
         st.write("**Strongest Positive Correlations**")
@@ -659,7 +664,7 @@ def render_student_records(df: pd.DataFrame) -> None:
     if search_query:
         text_cols = display_df.select_dtypes(include=["object", "category", "string"]).columns
         mask = display_df[text_cols].apply(
-            lambda col: col.astype(str).str.lower().str.contains(search_query, na=False)
+            lambda col: col.astype(str).str.lower().str.contains(search_query, na=False, regex=False)
         ).any(axis=1)
         display_df = display_df.loc[mask]
 
@@ -683,6 +688,8 @@ def render_insights(df: pd.DataFrame) -> None:
     metrics = compute_overview_metrics(df)
     g1_g3_corr = df["G1"].corr(df["G3"])
     g2_g3_corr = df["G2"].corr(df["G3"])
+    g1_corr_str = f"{g1_g3_corr:.3f}" if pd.notna(g1_g3_corr) else "N/A"
+    g2_corr_str = f"{g2_g3_corr:.3f}" if pd.notna(g2_g3_corr) else "N/A"
     study_means = df.groupby("studytime")["G3"].mean()
     best_study = int(study_means.idxmax())
     best_study_mean = float(study_means.max())
@@ -695,7 +702,7 @@ def render_insights(df: pd.DataFrame) -> None:
           and a range from **{metrics['min_g3']:.0f}** to **{metrics['max_g3']:.0f}**.
         - **Grade Progression:** First-period (**G1** mean: **{df['G1'].mean():.2f}**) and second-period (**G2** mean: **{df['G2'].mean():.2f}**)
           grades show strong positive linear associations with **G3**
-          (`G1-G3 r = {g1_g3_corr:.3f}`, `G2-G3 r = {g2_g3_corr:.3f}`).
+          (`G1-G3 r = {g1_corr_str}`, `G2-G3 r = {g2_corr_str}`).
         - **Study Time Pattern:** Within this filtered cohort, study time category **{STUDYTIME_LABELS.get(best_study, best_study)}**
           has the highest average final grade at **{best_study_mean:.2f}**.
         - **Past Failures:** Students with `0` past failures average **{fail_means.get(0, np.nan):.2f}** on G3
